@@ -47,17 +47,17 @@ def get_git_hash():
 
 
 def get_hash():
+    sha = ''
     if os.path.exists('.git'):
         sha = get_git_hash()[:7]
-    elif os.path.exists(version_file):
+    if not sha and os.path.exists(version_file):
         try:
             from basicsr.version import __version__
             sha = __version__.split('+')[-1]
         except ImportError:
-            raise ImportError('Unable to get git version')
-    else:
+            sha = ''
+    if not sha:
         sha = 'unknown'
-
     return sha
 
 
@@ -83,8 +83,9 @@ version_info = ({})
 
 def get_version():
     with open(version_file, 'r') as f:
-        exec(compile(f.read(), version_file, 'exec'))
-    return locals()['__version__']
+        version_ns = {}
+        exec(compile(f.read(), version_file, 'exec'), version_ns)
+    return version_ns['__version__']
 
 
 def make_cuda_ext(name, module, sources, sources_cuda=None):
